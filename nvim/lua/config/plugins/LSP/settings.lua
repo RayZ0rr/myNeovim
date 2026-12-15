@@ -92,6 +92,13 @@ local formatting_callback = function(client, bufnr)
     end, {buffer = bufnr, desc='lsp formatting'})
 end
 
+-- vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {
+--     border = "rounded",
+--     width = 70,
+--     height = 15,
+-- })
+-- vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(vim.lsp.handlers.signature_help, { border = "rounded" })
+
 --##########################################################################################################
 -- LSP Keybindings and completion---------------------------------------------------------------------------
 --###################################################################################################################
@@ -103,16 +110,16 @@ local opts = { remap=false, silent=true }
 vim.keymap.set('n', '<leader>le', vim.diagnostic.open_float, opts)
 vim.keymap.set('n', '<leader>lq', vim.diagnostic.setloclist , opts)
 local diagnostic_goto = function(next, severity)
-  local go = next and vim.diagnostic.goto_next or vim.diagnostic.goto_prev
+  local go = vim.diagnostic.jump
   severity = severity and vim.diagnostic.severity[severity] or nil
   return function()
-    go({ severity = severity })
+    go({count=next, severity = severity})
   end
 end
-vim.keymap.set("n", "]d", diagnostic_goto(true), { desc = "Next Diagnostic" })
-vim.keymap.set("n", "[d", diagnostic_goto(false), { desc = "Prev Diagnostic" })
-vim.keymap.set("n", "]e", diagnostic_goto(true, "ERROR"), { desc = "Next Error" })
-vim.keymap.set("n", "[e", diagnostic_goto(false, "ERROR"), { desc = "Prev Error" })
+vim.keymap.set("n", "]d", diagnostic_goto(1), { desc = "Next Diagnostic" })
+vim.keymap.set("n", "[d", diagnostic_goto(-1), { desc = "Prev Diagnostic" })
+vim.keymap.set("n", "]e", diagnostic_goto(1, "ERROR"), { desc = "Next Error" })
+vim.keymap.set("n", "[e", diagnostic_goto(-1, "ERROR"), { desc = "Prev Error" })
 
 local M = {}
 
@@ -124,7 +131,6 @@ M.lsp_on_attach = function(args)
     local bufnr = args.buf
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     -- Enable completion triggered by <c-x><c-o>
-    vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'
 
     if client.server_capabilities.code_lens then
         vim.api.nvim_create_autocmd({'BufEnter', 'CursorHold', 'InsertLeave'}, {
@@ -204,7 +210,6 @@ M.lsp_on_attach = function(args)
     buffer_map( '<leader>lD', vim.lsp.buf.declaration, 'vim.lsp.buf.declaration')
     buffer_map( '<leader>ld', vim.lsp.buf.definition, 'vim.lsp.buf.definition')
     buffer_map( '<leader>lh', vim.lsp.buf.hover, 'vim.lsp.buf.hover')
-    buffer_map( '<leader>li', vim.lsp.buf.implementation, 'vim.lsp.buf.implementation')
     buffer_map( '<leader>lH', vim.lsp.buf.signature_help, 'vim.lsp.buf.signature_help')
     buffer_map( '<leader>lwa', vim.lsp.buf.add_workspace_folder, 'vim.lsp.buf.add_workspace_folder')
     buffer_map( '<leader>lwr', vim.lsp.buf.remove_workspace_folder, 'vim.lsp.buf.remove_workspace_folder')
@@ -212,10 +217,6 @@ M.lsp_on_attach = function(args)
         print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
     end, 'vim.lsp.buf.list_workspace_folders')
     buffer_map( '<leader>lt', vim.lsp.buf.type_definition, 'vim.lsp.buf.type_definition')
-    buffer_map( '<leader>lR', vim.lsp.buf.rename, 'vim.lsp.buf.rename')
-    vim.keymap.set({ 'n', 'v' }, '<leader>la', vim.lsp.buf.code_action, {buffer=bufnr, desc='vim.lsp.buf.code_action'})
-    buffer_map( '<leader>lcl', vim.lsp.codelens.run, 'vim.lsp.codelens.run')
-    buffer_map( '<leader>lr', vim.lsp.buf.references, 'vim.lsp.buf.references')
     buffer_map( '<leader>lf', function() vim.lsp.buf.format { async = true } end, 'vim.lsp.buf.formatting')
     buffer_map( '<leader>lL', function() toggle_diag() end, 'LSP Diagnostics toggle')
 

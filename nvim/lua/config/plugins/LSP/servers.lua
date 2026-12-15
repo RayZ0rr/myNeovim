@@ -42,6 +42,15 @@ end
 -- set up LSP for python
 local settings_pyright = {}
 if executable('ruff') then
+    vim.lsp.config('ruff', {
+        capabilities = capabilities,
+        on_attach = function(client, _)
+            if client.name == "ruff" then
+                -- disable hover in favor of pyright
+                client.server_capabilities.hoverProvider = false
+            end
+        end,
+    })
     vim.lsp.enable('ruff')
     settings_pyright = {
         pyright = {
@@ -58,28 +67,18 @@ if executable('ruff') then
 else
     vim.notify("ruff not found!", 'warn', {title = 'LSP-config'})
 end
-vim.api.nvim_create_autocmd("LspAttach", {
-    group = vim.api.nvim_create_augroup('lsp_attach_disable_ruff_hover', { clear = true }),
-    callback = function(args)
-        local client = vim.lsp.get_client_by_id(args.data.client_id)
-        if client == nil then
-            return
-        end
-        if client.name == 'ruff' then
-            -- Disable hover in favor of Pyright
-            client.server_capabilities.hoverProvider = false
-        end
-    end,
-    desc = 'LSP: Disable hover capability from Ruff',
-})
 if executable('pyright-langserver') then
     vim.lsp.config('pyright', {
         capabilities = capabilities,
         settings = settings_pyright,
     })
     vim.lsp.enable('pyright')
-else
-    vim.notify("pyright-langserver not found!", 'warn', {title = 'LSP-config'})
+end
+if executable('zuban') then
+    vim.lsp.config('zuban', {
+        capabilities = capabilities,
+    })
+    vim.lsp.enable('zuban')
 end
 
 

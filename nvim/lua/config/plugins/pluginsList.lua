@@ -61,36 +61,11 @@ local plugins = {
             require('config/plugins/LSP/utils/aerial')
         end,
     },
-
-    -- --------------------------------------------------
-    -- -- Treesitter
-    -- --------------------------------------------------
-
-    -- Highlight, edit, and navigate code using a fast incremental parsing library
     {
-        'nvim-treesitter/nvim-treesitter',
-        lazy = false,
-        branch = 'main',
-        build = ':TSUpdate',
+        'stevearc/conform.nvim',
         config = function()
-            require('config/plugins/treesitter/settings')
+            require('config/plugins/general/conform')
         end,
-    },
-    -- Additional textobjects for treesitter
-    {
-        'nvim-treesitter/nvim-treesitter-textobjects',
-        branch = 'main',
-        init = function()
-            -- Disable entire built-in ftplugin mappings to avoid conflicts.
-            -- See https://github.com/neovim/neovim/tree/master/runtime/ftplugin for built-in ftplugins.
-            vim.g.no_plugin_maps = true
-            -- Or, disable per filetype (add as you like)
-            -- vim.g.no_python_maps = true
-            -- vim.g.no_ruby_maps = true
-            -- vim.g.no_rust_maps = true
-            -- vim.g.no_go_maps = true
-        end,
-        dependencies = {'nvim-treesitter/nvim-treesitter'}
     },
 
     -- --------------------------------------------------

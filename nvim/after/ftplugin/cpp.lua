@@ -37,9 +37,11 @@ vim.api.nvim_create_autocmd(
     {
         pattern = {"*.cpp","*.cc", "*.cxx"},
         callback = function()
-            local line1 = vim.api.nvim_buf_get_lines(0, 0, 1, true)[1]
-            local has_header = line1:match("%-%*%- C%+%+ %-%*%-")
-            if not has_header then
+            local line1 = vim.api.nvim_buf_get_lines(0, 0, 1, true)[1] or ""
+            local has_header = line1:match("^%s*//%s*%-%*%- C%+%+ %-%*%-") ~= nil
+            local has_comment = line1:match("^%s*//") ~= nil
+            local has_block_comment = line1:match("^%s*/%*") ~= nil
+            if not (has_header or has_comment or has_block_comment) then
                 vim.cmd([[0put =\"// -*- C++ -*-\<nl>\"|$]])
             end
         end,
@@ -52,9 +54,11 @@ vim.api.nvim_create_autocmd(
     {
         pattern = {"*.hpp","*.hh", "*.h"},
         callback = function()
-            local line1 = vim.api.nvim_buf_get_lines(0, 0, 1, true)[1]
-            local has_header = line1:match("%-%*%- C%+%+ Header %-%*%-")
-            if not has_header then
+            local line1 = vim.api.nvim_buf_get_lines(0, 0, 1, true)[1] or ""
+            local has_header = line1:match("^%s*//%s*%-%*%- C%+%+ Header %-%*%-") ~= nil
+            local has_comment = line1:match("^%s*//") ~= nil
+            local has_block_comment = line1:match("^%s*/%*") ~= nil
+            if not (has_header or has_comment or has_block_comment) then
                 vim.cmd([[0put =\"// -*- C++ Header -*-\<nl>\"|$]])
             end
         end,
