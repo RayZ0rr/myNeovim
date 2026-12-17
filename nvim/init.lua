@@ -19,5 +19,5 @@ source $HOME/.config/nvim/vimscript/options/myCmdsAndFns.vim
 -- ##########################################
 --  PLUGINS SETTINGS
 -- ##########################################
-require 'config/plugins/bootstrap' -- Load plugin manager
-require 'config/plugins/pluginsList' -- Install/Load plugins
+-- require 'config/plugins/bootstrap' -- Load plugin manager
+-- require 'config/plugins/pluginsList' -- Install/Load plugins

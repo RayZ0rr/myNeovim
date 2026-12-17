@@ -20,7 +20,7 @@ opt.pumblend = 10			-- Popup blend
 opt.hidden = true                       -- Don't discard hidden buffers
 opt.pumheight=10                        -- Makes popup menu smaller
 opt.fileencoding='utf-8'                -- The encoding written to file
-opt.cmdheight=2                         -- More space for displaying messages
+opt.cmdheight=1                         -- More space for displaying messages
 vim.cmd[[set iskeyword+=-]]             -- treat dash separated words as a word text object
 opt.mouse='a'                           -- Enable your mouse
 opt.shortmess:append('c')		-- Avoid showing message extra message when using completion
@@ -86,7 +86,6 @@ end
 -- opt.grepformat:prepend{"%f:%l:%c:%m"}
 
 -- vim.opt.winbar = '%#WinBarFileName#%f%* %M%='
-opt.cmdheight = 1
 
 opt.undofile = true
 local undoPath = vim.fn.stdpath('data') .. '/.UndoDir'
