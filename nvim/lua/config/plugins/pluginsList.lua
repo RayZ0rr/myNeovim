@@ -111,8 +111,6 @@ local plugins = {
         version = vim.version.range('*'),
         data = 'config/plugins/general/undo-glow',
     },
-    -- -- Trailing whitspaces higlight and trim ------
-    { src = gh('ntpeters/vim-better-whitespace'), data = misc.better_whitespace() },
     -- Show marks and bookmarks -------------------
     { src = gh('chentoast/marks.nvim'), data = 'config/plugins/general/marks' },
 

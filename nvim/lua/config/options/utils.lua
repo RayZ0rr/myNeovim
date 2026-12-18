@@ -110,4 +110,10 @@ function M.hlUpdate(name, data)
     vim.api.nvim_set_hl(0, name, vim.tbl_extend('force', highlight_values, data))
 end
 
+function M.trim_whitespace(l1, l2)
+    local view = vim.fn.winsaveview()
+    vim.cmd(('silent keepjumps keeppatterns %d,%ds/\\s\\+$//e'):format(l1, l2))
+    vim.fn.winrestview(view)
+end
+
 return M

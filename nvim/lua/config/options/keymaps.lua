@@ -1,10 +1,11 @@
-local map = require('config/options/utils').map
-local bmap = require('config/options/utils').bmap
-local nnmap = require('config/options/utils').nnmap
-local inmap = require('config/options/utils').inmap
-local vnmap = require('config/options/utils').vnmap
-local xnmap = require('config/options/utils').xnmap
-local tnmap = require('config/options/utils').tnmap
+local utils = require('config/options/utils')
+local map = utils.map
+local bmap = utils.bmap
+local nnmap = utils.nnmap
+local inmap = utils.inmap
+local vnmap = utils.vnmap
+local xnmap = utils.xnmap
+local tnmap = utils.tnmap
 
 -- Clear search with <esc>
 map({ "i", "n" }, "<esc>", "<cmd>noh<cr><esc>", {desc = "Clear hlsearch and escape"})
@@ -269,3 +270,14 @@ local keyname = "<C-/>"
 -- end
 map("n", keyname, "gcc", { remap = true })
 map("v", keyname, "gc", { remap = true })
+
+
+------------------------------------------------------------------------------
+-- Trim whitespace
+------------------------------------------------------------------------------
+local trim_whitespace = utils.trim_whitespace
+nnmap('<leader>wsr', function() trim_whitespace(1, vim.fn.line('$')) end, {desc="Trim whitespace"})
+nnmap('<leader>wss', function()
+    vim.b.trim_on_save = not vim.b.trim_on_save
+    print('Whitespace trim on save: ' .. (vim.b.trim_on_save and 'on' or 'off'))
+end, {desc="Whitespace trim on save toggle"})

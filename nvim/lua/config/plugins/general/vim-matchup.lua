@@ -1,7 +1,7 @@
 local nnmap = require('config/options/utils').nnmap
 
 vim.g.matchup_matchparen_offscreen = { method = 'popup'}
-vim.matchup_surround_enabled = 1
+-- vim.matchup_surround_enabled = 1
 -- vim.matchup_delim_stopline = 1500
 -- vim.g.matchup_delim_noskips = 1
 -- vim.g.matchup_matchparen_insert_timeout= 30

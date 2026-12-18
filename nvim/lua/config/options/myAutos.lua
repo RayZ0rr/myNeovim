@@ -3,13 +3,14 @@
 -- ##################################################
 
 local api = vim.api
-local map = require('config/options/utils').map
-local bmap = require('config/options/utils').bmap
-local nnmap = require('config/options/utils').nnmap
-local inmap = require('config/options/utils').inmap
-local vnmap = require('config/options/utils').vnmap
-local xnmap = require('config/options/utils').xnmap
-local tnmap = require('config/options/utils').tnmap
+local utils = require('config/options/utils')
+local map = utils.map
+local bmap = utils.bmap
+local nnmap = utils.nnmap
+local inmap = utils.inmap
+local vnmap = utils.vnmap
+local xnmap = utils.xnmap
+local tnmap = utils.tnmap
 
 local MyReloadVIMRCGroup = api.nvim_create_augroup("MyReloadVIMRCGroup", { clear = true })
 api.nvim_create_autocmd(
@@ -236,6 +237,16 @@ api.nvim_create_autocmd(
   }
 )
 
+local MyTrimOnSaveGroup = api.nvim_create_augroup("MyTrimOnSaveGroup", { clear = true })
+api.nvim_create_autocmd("BufWritePre", {
+    group = MyTrimOnSaveGroup,
+    callback = function(ev)
+        if vim.b[ev.buf].trim_on_save then
+            utils.trim_whitespace(1, vim.api.nvim_buf_line_count(ev.buf))
+        end
+    end,
+})
+
 -- Make files with shebang executable if not
 -- api.nvim_create_autocmd( "BufWritePost" , {
 --     group = MyCustomSettingsGroup,
@@ -251,4 +262,3 @@ api.nvim_create_autocmd(
 --     end,
 --     once = false,
 -- })
-

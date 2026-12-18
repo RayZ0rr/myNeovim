@@ -1,4 +1,6 @@
-require("conform").setup({
+local conform = require('conform')
+
+conform.setup({
   -- If this is set, Conform will run the formatter on save.
   -- It will pass the function to conform.format().
   -- This can also be a table
@@ -35,3 +37,9 @@ vim.api.nvim_create_user_command("FormatEnable", function()
 end, {
   desc = "Re-enable autoformat-on-save",
 })
+
+local nnmap = require('config/options/utils').nnmap
+local xnmap = require('config/options/utils').xnmap
+
+nnmap('<leader>ff', function() conform.format({ async = true }) end, {desc="Conform format"})
+xnmap('<leader>ff', function() conform.format({ async = true }) end, {desc="Conform format"})
