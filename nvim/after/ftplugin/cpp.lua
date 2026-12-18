@@ -5,31 +5,9 @@
 
 vim.bo.commentstring = "// %s"
 
-local has_luasnip, luasnip = pcall(require, 'luasnip')
-if has_luasnip then
-    local lss = luasnip.snippet
-    local lsn = luasnip.snippet_node
-    local lst = luasnip.text_node
-    local lsi = luasnip.insert_node
-    local lsin = luasnip.indent_snippet_node
-    luasnip.add_snippets("cpp", {
-        lss("setupmain", {
-            lst({"#include <iostream>"}),
-            lst({"", "#include <string>"}),
-            lst({"", "#include <vector>"}),
-            lst({"", "#include <memory>"}),
-            lst({"",""}),
-            lst({"", "int main(int argc, char* argv[])"}),
-            lst({"", "{"}),
-            lst({"",""}),
-            -- lst({"","  "}), lsi(0),
-            -- lsin(1, lst({"//This is", "A multiline", "comment"}), "$PARENT_INDENT//","test"),lsi(0),
-            lsin(1, lst({"",""}),"","//"),lsi(0),
-            lst({"",""}),
-            lst({"", "}"})
-        })
-    })
-end
+-- Disable inserting comment leader after hitting o or O or <Enter>
+vim.opt.formatoptions-=o
+vim.opt.formatoptions-=r
 
 local CPPEnhanceGroup = vim.api.nvim_create_augroup("CPPEnhanceGroup", { clear = true })
 vim.api.nvim_create_autocmd(

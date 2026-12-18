@@ -69,7 +69,7 @@ api.nvim_create_autocmd(
     {
         group = MyCustomSettingsGroup,
         callback = function()
-            vim.hl.on_yank({higroup='YankHighlightGroup', macro=true})
+            vim.hl.hl_op({higroup='YankHighlightGroup', macro=true})
         end,
     }
 )

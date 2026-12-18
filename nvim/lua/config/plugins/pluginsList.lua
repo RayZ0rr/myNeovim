@@ -1,11 +1,27 @@
-local ok, lazy = pcall(require, "lazy")
-if not ok then
-  print('[Error] (pluginsList.lua): lazy.nvim not found. Skipping loading of plugins.')
-  return
+if not (vim.pack and vim.pack.add) then
+    print('[Error] (pluginsList.lua): vim.pack not found (needs Neovim 0.12+). Skipping loading of plugins.')
+    return
 end
 
-local hl_update = require('config/options/utils').hlUpdate
-local hl_set = require('config/options/utils').hlSet
+vim.loader.enable()
+
+local function gh(repo) return 'https://github.com/' .. repo end
+
+local function setup_cfg(config)
+    local ok, err = pcall(require, config)
+    if not ok then
+        vim.notify('[Error] (pluginsList.lua): invalid config =  ' .. tostring(err), vim.log.levels.ERROR)
+    end
+end
+local function setup_fn(fn)
+    local ok, err = pcall(fn)
+    if not ok then
+        vim.notify('[Error] (pluginsList.lua): invalid function =  ' .. tostring(err), vim.log.levels.ERROR)
+    end
+end
+
+-- Small configs all in single file to avoid multiple small files, one function per plugin
+local misc = require('config/plugins/general/misc')
 
 -- ########################################################
 -- All the used plugins
@@ -16,245 +32,112 @@ local plugins = {
     -- THEMES
     ----------------------------------------------
     {
-        'sainnhe/gruvbox-material',
-        lazy = false,
-        priority = 1000,
-        config = function()
+        src = gh('sainnhe/gruvbox-material'),
+        data = function()
             -- vim.g.gruvbox_material_background = 'hard'
             -- vim.g.gruvbox_material_foreground = 'original'
             vim.g.gruvbox_material_diagnostic_virtual_text = 'colored'
             vim.cmd.colorscheme('gruvbox-material')
-        end
+        end,
     },
     -- {
-    --     "navarasu/onedark.nvim",
-    --     lazy = false,
-    --     priority = 1000, -- make sure to load this before all the other start plugins
-    --     config = function()
+    --     src = gh('navarasu/onedark.nvim'),
+    --     data = function()
     --         require('onedark').setup {
     --             style = 'warm'
     --         }
     --         require('onedark').load()
-    --     end
+    --     end,
     -- },
-
-    -- Package manager ---------------------------
-    { "folke/lazy.nvim", version = "*" },
 
     --------------------------------------------------
     -- LSP
     --------------------------------------------------
 
     -- Collection of configurations for built-in LSP client
-    {
-        'neovim/nvim-lspconfig',
-        event = {"BufReadPost", "BufNewFile"},
-        config = function()
-            require('config/plugins/LSP')
-        end,
-    },
+    { src = gh('neovim/nvim-lspconfig'), data = 'config/plugins/LSP' },
     -- Symbol Browser ------------------------------
-    {
-        'stevearc/aerial.nvim',
-        event = {"BufReadPost", "BufNewFile"},
-        config = function()
-            require('config/plugins/LSP/utils/aerial')
-        end,
-    },
-    {
-        'stevearc/conform.nvim',
-        config = function()
-            require('config/plugins/general/conform')
-        end,
-    },
+    { src = gh('stevearc/aerial.nvim'), data = 'config/plugins/LSP/utils/aerial' },
+    { src = gh('stevearc/conform.nvim'), data = 'config/plugins/general/conform' },
 
     -- --------------------------------------------------
     -- -- Utilities
     -- --------------------------------------------------
 
     -- FZF ----------------------------------------
-    {
-        'ibhagwan/fzf-lua',
-        -- keys = {"<C-p>", "<leader>f", "<leader>g"},
-        dependencies = {
-            'kyazdani42/nvim-web-devicons'
-        }, -- optional for icons
-        config = function()
-            require('config/plugins/general/fzf-lua')
-        end,
-    },
-    -- Undo history ------------------------------
-    {
-        'mbbill/undotree',
-    },
+    { src = gh('ibhagwan/fzf-lua'), data = 'config/plugins/general/fzf-lua' },
     -- Better Yank (Cycle paste, more history, etc) ---------------------------
-    {
-        'gbprod/yanky.nvim',
-        event = "VimEnter",
-        dependencies = {
-            { "kkharji/sqlite.lua" }
-        },
-        config = function()
-            require('config/plugins/general/yanky')
-        end,
-    },
+    gh('kkharji/sqlite.lua'),
+    { src = gh('gbprod/yanky.nvim'), data = 'config/plugins/general/yanky' },
     -- Autocompletion plugin ---------------------
-    {
-        'hrsh7th/nvim-cmp',
-        event = {"InsertEnter", "CmdlineEnter"},
-        dependencies = {
-            'hrsh7th/cmp-nvim-lsp',
-            'saadparwaiz1/cmp_luasnip',
-            'hrsh7th/cmp-cmdline',
-            'hrsh7th/cmp-buffer',
-            'hrsh7th/cmp-path',
-        },
-        config = function()
-            require('config/plugins/general/nvim-cmp')
-        end,
-    },
+    -- Release tags (1.x) come with a prebuilt fuzzy matcher; the default branch needs a Rust build
+    { src = gh('saghen/blink.cmp'), version = vim.version.range('1.*'), data = 'config/plugins/general/blink' },
     -- Snippets plugin ----------------------------
-    {
-        "L3MON4D3/LuaSnip",
-        event = "InsertEnter",
-        dependencies = { "rafamadriz/friendly-snippets" },
-    },
+    gh('rafamadriz/friendly-snippets'),
     -- Surround with characters -------------------
-    {
-        "tpope/vim-surround",
-        event = "InsertEnter",
-    },
-    -- -- Trailing whitspaces higlight and trim ------
-    {
-        'ntpeters/vim-better-whitespace',
-    },
-    -- Comment and Uncomment lines ----------------
-    {
-        'b3nj5m1n/kommentary',
-        init = function()
-            vim.g.kommentary_create_default_mappings = false
-        end,
-        config = function()
-            require('config/plugins/general/kommentary')
-        end,
-    },
+    gh('tpope/vim-surround'),
     -- Better git tools --------------------------
-    {'tpope/vim-fugitive'},
-    -- Better quickfix --------------------------
-    {'kevinhwang91/nvim-bqf', ft = 'qf'},
+    gh('tpope/vim-fugitive'),
     -- Build, Run tasks (commands) in background asynchronously
-    {
-        'skywind3000/asynctasks.vim',
-        event = "BufWritePost",
-        dependencies = {
-            'skywind3000/asyncrun.vim',
-            event = "BufWritePost",
-        },
-        config = function()
-            require('config/plugins/general/asyncRunTasks')
-        end,
-    },
+    gh('skywind3000/asyncrun.vim'),
+    { src = gh('skywind3000/asynctasks.vim'), data = 'config/plugins/general/asyncRunTasks' },
     -- Terminal conveniences plugin (filebrowser with vifm, lazygit etc)
-    {
-        'voldikss/vim-floaterm',
-        keys = { "<leader>t" },
-        config = function()
-            require('config/plugins/general/floaterm')
-        end,
-    },
-    -- Auto-session maker -------------------------
-    {
-        'Shatur/neovim-session-manager',
-        dependencies = 'nvim-lua/plenary.nvim',
-        config = function()
-            require('config/plugins/general/sessions')
-        end,
-    },
-    -- Higlight occurances of word under cursor
-    {
-        'RRethy/vim-illuminate',
-        event = {"BufReadPost", "BufNewFile"},
-    },
+    { src = gh('voldikss/vim-floaterm'), data = 'config/plugins/general/floaterm' },
 
-    -- -----------------------------------------------
-    -- UI/LOOK
-    -- -----------------------------------------------
-
-    -- Statusline ------------------------------------
-    {
-        'RayZ0rr/mini.statusline', version = false,
-        lazy = false,
-        priority = 100,
-        dependencies = {'kyazdani42/nvim-web-devicons', 'lewis6991/gitsigns.nvim'},
-        config = function()
-            require('config/plugins/general/statusline/miniline')
-        end,
-    },
+    -- -- -----------------------------------------------
+    -- -- UI/LOOK
+    -- -- -----------------------------------------------
+    --
+    -- Statusline (default branch, as `version = false` was) ---------
+    { src = gh('RayZ0rr/mini.statusline'), data = 'config/plugins/general/statusline/miniline' },
     -- Icon set ---------------------------------
-    {
-        'kyazdani42/nvim-web-devicons',
-        lazy = true,
-    },
+    { src = gh('nvim-tree/nvim-web-devicons'), data = misc.devicons() },
+    gh('onsails/lspkind.nvim'),
     -- Add git related info in the signs columns and popups
-    {
-        'lewis6991/gitsigns.nvim',
-        lazy = true,
-    },
+    { src = gh('lewis6991/gitsigns.nvim'), data = misc.gitsigns() },
     -- StartScreen -----------------------------------
-    {
-        'goolord/alpha-nvim',
-        event = "VimEnter",
-        config = function()
-            require('config/plugins/general/alpha')
-        end,
-    },
-    -- Align code for eg, arround '=' sign ---------
-    {
-        'Vonr/align.nvim',
-        branch = "v2",
-    },
+    { src = gh('goolord/alpha-nvim'), data = 'config/plugins/general/alpha' },
+    -- Higlight occurances of word under cursor
+    { src = gh('RRethy/vim-illuminate'), data = misc.illuminate() },
+    -- Better quickfix --------------------------
+    gh('kevinhwang91/nvim-bqf'),
     -- Highlight, navigate, and operate on sets of matching text
-    {
-        'andymass/vim-matchup',
-        config = function()
-            require('config/plugins/general/vim-matchup')
-        end,
-    },
+    { src = gh('andymass/vim-matchup'), data = 'config/plugins/general/vim-matchup' },
     -- Show colours around hex code ------------------
-    {
-        'NvChad/nvim-colorizer.lua',
-        lazy = true,
-    },
+    { src = gh('catgoose/nvim-colorizer.lua'), data = misc.colorizer() },
     -- Highlight cursorline during jump ---------------
     {
-        "y3owk1n/undo-glow.nvim",
-        version = "*",
-        event = {"BufReadPost", "BufNewFile"},
-        config = function()
-            require('config/plugins/general/undo-glow')
-        end,
+        src = gh('y3owk1n/undo-glow.nvim'),
+        version = vim.version.range('*'),
+        data = 'config/plugins/general/undo-glow',
     },
+    -- -- Trailing whitspaces higlight and trim ------
+    { src = gh('ntpeters/vim-better-whitespace'), data = misc.better_whitespace() },
     -- Show marks and bookmarks -------------------
-    {
-        'chentoast/marks.nvim',
-        event = {"BufReadPost", "BufNewFile"},
-        config = function()
-            require('config/plugins/general/marks')
-        end,
-    },
+    { src = gh('chentoast/marks.nvim'), data = 'config/plugins/general/marks' },
 
+    -- gh('ravitemer/codecompanion-history.nvim'),
+    -- gh('nvim-treesitter/nvim-treesitter'),
     -- {
-    --     "olimorris/codecompanion.nvim",
-    --     config = function()
-    --         require('config/plugins/general/codecompanion')
-    --     end,
-    --     dependencies = {
-    --         "ravitemer/codecompanion-history.nvim",
-    --         "nvim-lua/plenary.nvim",
-    --         "nvim-treesitter/nvim-treesitter",
-    --     },
-    --     tag = "v17.33.0",
+    --     src = gh('olimorris/codecompanion.nvim'),
+    --     version = 'v17.33.0',
+    --     data = 'config/plugins/general/codecompanion',
     -- },
 }
-require('lazy').setup(plugins)
-require('config/plugins/general/misc')
+
+local ok, err = pcall(vim.pack.add, plugins)
+if not ok then
+    vim.notify('[pluginsList.lua] ' .. tostring(err), vim.log.levels.ERROR)
+end
+
+for _, spec in ipairs(plugins) do
+    local config = type(spec) == 'table' and spec.data
+    if type(config) == 'string' then
+        setup_cfg(config)
+    elseif config then
+        setup_fn(config)
+    end
+end
+
+-- Built-in undotree plugin not installed by vim.pack
+setup_fn(misc.undotree())
